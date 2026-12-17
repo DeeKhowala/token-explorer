@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SafeInsights token finder</title>
+<meta name="claude:search" content="A token finder for the SafeInsights design system. Designers answer plain questions (what are you styling, what is it for, what does it sit on) and get the right color, text style or spacing token, with a preview, light and dark values and the CSS variable. Clean, calm design-system reference tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;600&family=Inter:wght@400;500;600&family=Open+Sans:wght@400;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f4f8,#161b21);--card:light-dark(#ffffff,#20242b);--ink:light-dark(#242a3b,#eef0f6);--muted:light-dark(#666c7c,#9aa3bc);--line:light-dark(#dce0ea,#383e45);--brand:light-dark(#2b3a67,#aeccff);--on-brand:light-dark(#ffffff,#011438);--soft:light-dark(#eef0f6,#2c3137);--tint:light-dark(#e7efff,#213c6b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Geist,Inter,sans-serif;font-weight:500;margin:0}
+code,.mono{font-family:"Roboto Mono",ui-monospace,monospace}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #039d9b;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 56px}
+header{margin-bottom:24px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05}
+header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
+.tracks{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);padding:6px;border-radius:999px;border:1px solid var(--line);width:max-content;max-width:100%;margin-top:20px}
+.tracks button{border:0;background:none;padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:500;min-height:44px}
+.tracks button[aria-pressed=true]{background:var(--brand);color:var(--on-brand)}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.done{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.done:empty{display:none}
+.ans{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px;background:var(--soft)}
+.ans span{flex:1;font-size:14px}.ans small{display:block;color:var(--muted);font-size:12px}
+.ans b{font-weight:600}
+.ans button{border:0;background:none;color:var(--brand);cursor:pointer;font-size:13px;padding:8px 10px;border-radius:6px;min-height:36px}
+.ans button:disabled{color:var(--muted);cursor:default}
+.q h2{font-size:22px;margin-bottom:4px}
+.q .hint{color:var(--muted);margin:0 0 16px;font-size:14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.opt{text-align:left;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:12px 14px;cursor:pointer;min-height:56px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--brand);background:var(--tint)}
+.opt b{display:block;font-weight:600;font-size:15px}
+.opt small{display:block;color:var(--muted);font-size:13px;line-height:1.4;margin-top:2px}
+.start{border:0;background:none;color:var(--brand);cursor:pointer;font-size:14px;padding:8px 0;margin-top:12px}
+.name{font-family:"Roboto Mono",monospace;font-size:14px;color:var(--muted);margin:0 0 10px}
+.name b{color:var(--ink);font-weight:500}
+.result{position:sticky;top:16px}
+.tok{font-family:"Roboto Mono",monospace;font-size:clamp(18px,2vw,22px);font-weight:500;overflow-wrap:anywhere;margin:0 0 4px}
+.css{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.copy{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:32px}
+.sw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.sw div{border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.sw i{display:block;height:72px;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:12px 12px;background-position:0 0,6px 6px}
+.sw i span{display:block;height:100%}
+.sw p{margin:0;padding:8px 10px;font-size:13px}
+.sw p b{font-weight:600}.sw p small{display:block;color:var(--muted);font-family:"Roboto Mono",monospace}
+.desc{margin:0;font-size:15px}
+.label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin:18px 0 8px}
+.pairs{display:flex;flex-wrap:wrap;gap:6px}
+.pairs button,.list button{font-family:"Roboto Mono",monospace;font-size:13px;border:1px solid var(--line);background:none;border-radius:999px;padding:6px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;min-height:36px}
+.pairs button:hover,.list button:hover{border-color:var(--brand)}
+.list{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.list button{border-radius:8px;text-align:left;width:100%}
+.dot{width:14px;height:14px;border-radius:4px;border:1px solid var(--line);flex:none}
+.muted{color:var(--muted);margin:0;font-size:14px}
+.preview{border:1px solid var(--line);border-radius:10px;padding:18px;margin:16px 0;background:light-dark(#fff,#161b21);overflow:hidden}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:0 0 14px}
+.specs dt{color:var(--muted)}.specs dd{margin:0;font-family:"Roboto Mono",monospace}
+.ruler{display:flex;align-items:center;gap:10px;font-family:"Roboto Mono",monospace;font-size:13px;color:var(--muted)}
+.ruler i{display:block;background:var(--brand);border-radius:2px}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+.srch{display:block;margin-bottom:16px}
+.srch input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
+.srch input:focus{border-color:var(--brand);outline:none}
+.copies{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.copies div{display:flex;align-items:center;gap:10px;font-size:13px}
+.copies small{width:44px;flex:none;color:var(--muted);font-size:12px}
+.copies code{flex:1;overflow-wrap:anywhere;color:var(--ink)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:light-dark(#fcecd5,#3a2a0a);color:light-dark(#533701,#ecc387);border:1px solid light-dark(#ecc387,#6f4a00);margin-bottom:10px}
+.tag{font-family:Inter,sans-serif;font-size:11px;color:var(--muted);margin-left:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>SafeInsights token finder</h1>
+  <p>Answer a few plain questions and get the right SafeInsights token. The token name builds up as you go, so you learn the naming along the way.</p>
+  <div class="tracks" id="tracks" role="group" aria-label="What are you working on?"></div>
+</header>
+<div class="grid">
+  <main class="card">
+    <label class="srch"><input id="search" type="search" autocomplete="off" placeholder="Or search by name, use or hex: banner, disabled, #01215e" aria-label="Search tokens and styles"></label>
+    <div class="done" id="done"></div>
+    <section class="q" id="q" aria-live="polite"></section>
+  </main>
+  <aside class="card result" id="result" aria-live="polite"></aside>
+</div>
+<p class="foot">Data: SafeInsights tokens and text styles from the SI DS sandbox, December 2026. Component previews are coming next.</p>
+</div>
+<script>
+{
+const RAW=[["bg/surface/page","#f1f3f5","#161b21","gray/0","dark/8","App canvas behind everything."],["bg/surface/raised","#ffffff","#20242b","white","dark/7","Cards, top nav, panels."],["bg/surface/sunken","#f1f3f5","#0d1218","gray/0","dark/9","Table headers, wells, code blocks."],["bg/surface/popover","#ffffff","#2c3137","white","dark/6","Menus, modals, tooltips, toasts."],["bg/navbar","#011438","#0d1218","navy/9","dark/9","Left navigation (Mantine AppShell.Navbar): background."],["bg/navbar/hover","#f3f8fb1a","#f3f8fb1a","alpha/light/100","alpha/light/100","Left navigation: item hover."],["bg/navbar/selected","#e6fafa","#00302f","turquoise/0","turquoise/8","Left navigation. Active navbar item."],["bg/navbar/selected-hover","#bff0ee","#014746","turquoise/1","turquoise/7","Left navigation. Hovering the active navbar item."],["border/default","#dfe5ed","#383e45","gray/1","dark/5","Dividers, card and table outlines."],["border/bold","#838a93","#8d939b","gray/4","dark/2","Inputs, checkboxes, outline buttons. Meets 3:1."],["border/disabled","#c5cbd4","#383e45","gray/2","dark/5","Disabled inputs, buttons, checkboxes."],["border/selected","#01215e","#86abeb","navy/8","navy/3","Edge of the selected or active element: the input being edited and the active tab underline. Not the keyboard focus ring."],["border/on-subtle","#12161d33","#f3f8fb33","alpha/dark/200","alpha/light/200","Dividers inside banners and toasts on subtle (light) fills."],["border/navbar/selected","#00d0cd","#00d0cd","turquoise/3","turquoise/3","Left navigation. Active navbar item stroke."],["text/default","#12161d","#f1f3f5","gray/9","gray/0","Body, labels, table cells."],["text/heading","#01215e","#d7e5ff","navy/8","navy/1","Page, section and card headings (SI navy)."],["text/subtle","#656c76","#b2b8c0","gray/5","dark/1","Descriptions, metadata, helper text, input placeholder."],["text/disabled","#838a93","#696f77","gray/4","dark/3","Disabled labels and controls."],["text/on-bold","#ffffff","#ffffff","white","white","Text on any bold fill: bold intent fills, bold banners and badges, navbar."],["text/navbar/selected","#01215e","#bff0ee","navy/8","turquoise/1","Left navigation. Active navbar item label."],["icon/default","#656c76","#b2b8c0","text/subtle","text/subtle","Standalone icons at rest (table actions). Alias of text/subtle, so it never drifts from text."],["icon/default/hover","#373e46","#d1d8e1","gray/7","dark/0","Standalone icon hover."],["icon/danger/hover","#e25145","#f2897c","red/4","red/3","Delete icon hover."],["icon/disabled","#838a93","#696f77","text/disabled","text/disabled","Disabled icons and checkmarks. Alias of text/disabled."],["icon/on-bold","#ffffff","#ffffff","text/on-bold","text/on-bold","Icons on bold fills and the navbar. Alias of text/on-bold."],["bg/primary/bold","#01215e","#86abeb","navy/8","navy/3","Primary color (SI navy) for main actions: primary button, checked checkbox, radio, switch, active tab, stepper."],["bg/primary/bold/hover","#213c6b","#aeccff","navy/7","navy/2","Primary button hover."],["bg/primary/bold/pressed","#011438","#6089cf","navy/9","navy/4","Primary button pressed."],["text/primary/on-bold","#ffffff","#011438","white","navy/9","Text and icons on bg/primary/bold. Flips to navy in dark mode because the fill turns light."],["bg/danger/bold","#bc342b","#bc342b","red/5","red/5","Destructive button fill, error icon in notifications, error progress bar."],["bg/danger/bold/hover","#961f19","#961f19","red/6","red/6","Destructive button hover."],["bg/danger/bold/pressed","#750a09","#750a09","red/7","red/7","Destructive button pressed."],["bg/disabled","#dfe5ed","#383e45","gray/1","dark/5","Disabled button and checkbox fill."],["bg/interactive","#12161d00","#12161d00","alpha/transparent","alpha/transparent","Ghost and outline fills at rest."],["bg/interactive/hover","#12161d0d","#f3f8fb1a","alpha/dark/50","alpha/light/100","Hover on rows and menu items. See-through, works on any background."],["bg/interactive/pressed","#12161d1a","#f3f8fb33","alpha/dark/100","alpha/light/200","Pressed on rows and menu items. See-through, works on any background."],["bg/selected","#e7efff","#213c6b","navy/0","navy/7","Checked options in multi-select, active menu option."],["bg/selected/hover","#d7e5ff","#325189","navy/1","navy/6","Hover on a selected item."],["text/link","#004daa","#76acfc","blue/6","blue/3","Inline links."],["text/link/hover","#003981","#abcdfe","blue/7","blue/2","Link hover."],["border/focus-ring","#039d9b","#039d9b","turquoise/4","turquoise/4","Keyboard focus ring outside any element (:focus-visible). Applied in code as outline-color."],["bg/surface/scrim","#12161d99","#12161d99","alpha/dark/600","alpha/dark/600","Modal backdrop. Dims the page; nothing sits on it."],["bg/danger/subtle","#fee9e6","#320001","red/0","red/9","Error, ended negatively. Light banner and badge fill."],["text/danger","#750a09","#ffb5aa","red/7","red/2","Error, ended negatively. Icon, title, badge text."],["border/danger","#bc342b","#961f19","red/5","red/6","Error, ended negatively. Outline banner border."],["bg/warning/subtle","#fcecd5","#211300","yellow/0","yellow/9","You must act. Light banner and badge fill."],["text/warning","#533701","#ecc387","yellow/7","yellow/2","You must act. Icon, title, badge text."],["border/warning","#8f6201","#6f4a00","yellow/5","yellow/6","You must act. Outline banner border."],["bg/warning/bold","#ecab3b","#ecab3b","yellow/3","yellow/3","You must act. Bold banner and badge fill."],["text/warning/on-bold","#211300","#211300","yellow/9","yellow/9","Text and icon on the bold warning (yellow) fill."],["bg/success/subtle","#e0f5e1","#001d06","green/0","green/9","Confirmed positive. Light banner and badge fill."],["text/success","#014b1a","#a3dbaa","green/7","green/2","Confirmed positive. Icon, title, badge text."],["border/success","#297f3d","#15632a","green/5","green/6","Confirmed positive. Outline banner border."],["bg/success/bold","#297f3d","#297f3d","green/5","green/5","Confirmed positive. Bold banner and badge fill."],["bg/info/subtle","#e4f0ff","#001437","blue/0","blue/9","Waiting, informational. Light banner and badge fill."],["text/info","#003981","#abcdfe","blue/7","blue/2","Waiting, informational. Icon, title, badge text."],["border/info","#0765d8","#004daa","blue/5","blue/6","Waiting, informational. Outline banner border."],["bg/info/bold","#0765d8","#0765d8","blue/5","blue/5","Waiting, informational. Bold banner and badge fill."],["bg/highlight/subtle","#f7e9fa","#240827","magenta/0","magenta/9","Promotional, new, notifications. Light banner and badge fill."],["text/highlight","#5f136a","#edb2f7","magenta/7","magenta/2","Promotional, new, notifications. Icon, title, badge text."],["border/highlight","#a327b6","#7f198e","magenta/5","magenta/6","Promotional, new, notifications. Outline banner border."],["bg/highlight/bold","#a327b6","#a327b6","magenta/5","magenta/5","Promotional, new, notifications. Bold banner and badge fill."],["bg/neutral/subtle","#dfe5ed","#12161d","gray/1","gray/9","Inactive: draft, withdrawn. Light banner and badge fill."],["text/neutral","#373e46","#c5cbd4","gray/7","gray/2","Inactive: draft, withdrawn. Icon, title, badge text."],["border/neutral","#656c76","#4c535c","gray/5","gray/6","Inactive: draft, withdrawn. Outline banner border."],["bg/neutral/bold","#656c76","#656c76","gray/5","gray/5","Inactive: draft, withdrawn. Bold banner and badge fill."],["bg/category/gray","#dfe5ed","#12161d","gray/1","gray/9","Tag fill, avatar fallback. Color only tells items apart; never signals state."],["text/category/gray","#373e46","#c5cbd4","gray/7","gray/2","Tag text, avatar initials."],["border/category/gray","#838a93","#838a93","gray/4","gray/4","Tag outline."],["border/navbar","#f3f8fb33","#f3f8fb33","alpha/light/200","alpha/light/200","Divider lines on the navbar."],["bg/surface/inverse","#12161d","#c5cbd4","gray/9","gray/2","Inverted surface for tooltips: dark in light mode, light in dark mode."],["text/inverse","#ffffff","#000000","white","black","Text and icons on bg/surface/inverse (tooltips)."],["bg/indicator","#b93fcc","#dc82ec","magenta/4","magenta/3","Unread dot (Mantine Indicator)."],["text/link/visited","#00265b","#86abeb","blue/8","navy/3","Visited inline links."],["bg/primary/subtle","#d7e5ff","#213c6b","navy/1","navy/7","Light navy fill for selected primary elements, like a selected secondary button."],["border/primary","#01215e","#aeccff","navy/8","navy/2","Navy border for primary outlined controls, like the secondary button."],["text/primary","#01215e","#aeccff","navy/8","navy/2","Navy text for secondary and subtle buttons. Not for body text: use text/default."],["bg/accent/bold","#00d0cd","#00d0cd","turquoise/3","turquoise/3","Marketing only. Turquoise CTA fill. Never use in product screens."],["bg/accent/bold/hover","#7fddda","#7fddda","turquoise/2","turquoise/2","Marketing only. Hover for bg/accent/bold."],["bg/accent/bold/pressed","#039d9b","#039d9b","turquoise/4","turquoise/4","Marketing only. Pressed for bg/accent/bold."],["text/accent/on-bold","#01215e","#01215e","navy/8","navy/8","Marketing only. Text on bg/accent/bold."],["border/danger/subtle","#ffb5aa","#961f19","red/2","red/6","Border for the subtle (light) danger variant."],["border/warning/subtle","#ecc387","#6f4a00","yellow/2","yellow/6","Border for the subtle (light) warning variant."],["border/success/subtle","#a3dbaa","#15632a","green/2","green/6","Border for the subtle (light) success variant."],["border/info/subtle","#abcdfe","#004daa","blue/2","blue/6","Border for the subtle (light) info variant."],["border/highlight/subtle","#edb2f7","#7f198e","magenta/2","magenta/6","Border for the subtle (light) highlight variant."],["border/neutral/subtle","#c5cbd4","#4c535c","gray/2","gray/6","Border for the subtle (light) neutral variant."],["bg/primary/subtle/hover","#e7efff","#01215e","navy/0","navy/8","Hover on outline and subtle buttons. Navy tint."],["bg/primary/subtle/pressed","#aeccff","#325189","navy/2","navy/6","Pressed on outline and subtle buttons. One step past Selected so a press never looks like a toggle."]];
+const NONE="";
+const EMPH=["subtle","bold","default","on-bold","on-subtle","page","raised","sunken","popover","inverse","scrim","gray"];
+const STATES=["hover","pressed","selected","selected-hover","disabled","visited"];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const cssVar=n=>'--si-'+n.replace(/\//g,'-');
+
+/* ---------- COLOR ---------- */
+const STATUS=["danger","warning","success","info","highlight","neutral"];
+const COLOR=RAW.map(([name,l,d,pl,pd,desc])=>{
+ const [prop,...s]=name.split('/');let role=NONE,emph=NONE,st=[];
+ for(const x of s){if(STATES.includes(x))st.push(x);else if(EMPH.includes(x)&&emph===NONE)emph=x;else if(role===NONE&&emph===NONE)role=x;else st.push(x);}
+ const state=st.join('-')||'rest';
+ let what=prop;
+ let purpose;
+ if(name.includes('disabled'))purpose='disabled';
+ else if(emph==='inverse')purpose='tooltip';
+ else if(role==='surface')purpose='surface';
+ else if(role==='navbar')purpose='nav';
+ else if(role==='primary')purpose='primary';
+ else if(role==='interactive'||role==='selected')purpose='interactive';
+ else if(role==='link')purpose='link';
+ else if(STATUS.includes(role))purpose=role;
+ else if(role==='indicator')purpose='highlight';
+ else if(role==='category')purpose='tag';
+ else if(role==='accent')purpose='marketing';
+ else if(role==='focus-ring')purpose='focus';
+ else if(emph==='on-bold'&&role===NONE)purpose='any';
+ else purpose='content';
+ let on='na';
+ if(prop!=='bg'){on=emph==='on-bold'?'bold':emph==='on-subtle'?'tint':purpose==='nav'?'nav':purpose==='tooltip'?'tooltip':'plain';}
+ let level=role==='heading'?'heading':(emph==='on-bold'||emph==='on-subtle'||emph==='inverse')?'std':(emph||'std');
+ if(purpose==='disabled'||purpose==='focus')level='std';
+ return {name,prop,what,role,emph,purpose,on,level,state,l,d,pl,pd,desc};
+});
+const L={
+ what:{bg:["A background or fill","Pages, cards, buttons, banners, badges"],text:["Text","Headings, body, labels, button text"],icon:["An icon","Standalone and inline icons"],border:["A border or divider","Outlines, dividers, input edges"]},
+ purpose:{content:["Everyday content","Body, headings, dividers, inputs"],surface:["A page, card, menu or panel","Layers the UI sits on"],primary:["The main action","SI navy: primary buttons, checkboxes, tabs"],interactive:["A clickable row, menu item or option","Ghost fills, hover, selected options"],link:["A text link",""],danger:["An error or a destructive action","Ended negatively, delete"],warning:["A warning","They must act"],success:["Something that worked","Confirmed positive"],info:["Info, or something waiting","Informational, in progress"],highlight:["Something new or promotional","New, notifications, unread"],neutral:["Something inactive","Draft, withdrawn"],tag:["A tag that only tells items apart","No meaning, no state"],disabled:["Something disabled",""],focus:["The keyboard focus ring","Only when tabbing"],nav:["The left navigation",""],tooltip:["A tooltip","Inverted surface"],marketing:["Marketing pages only","Never in product screens"],any:["Most bold fills","Danger, success, info, highlight, neutral, the nav"]},
+ on:{plain:["White, the page or a light tint","Most of the UI"],bold:["A bold, solid fill","Primary or danger buttons, bold banners"],tint:["Inside a light banner or toast",""],nav:["The dark left navigation",""],tooltip:["A tooltip",""]},
+ level:{bold:["Bold","Solid fill, stands out"],subtle:["Quiet","Light tint, calmer"],std:["Standard",""],default:["Regular","Body text, labels, dividers"],heading:["A heading","Page, section and card titles"],page:["The app canvas","Behind everything"],raised:["A card or panel","Cards, top nav, panels"],sunken:["Recessed","Table headers, wells, code"],popover:["Floating","Menus, modals, toasts"],scrim:["Behind a modal","Dims the page"],gray:["Gray tag",""]},
+ state:{rest:["At rest","Default look"],hover:["On hover",""],pressed:["While pressed",""],selected:["Selected","Chosen, active"],"selected-hover":["Selected and hovered",""],visited:["Visited",""],disabled:["Disabled",""]}
+};
+const levelLabel=(t,v)=>{
+ if(t==='text'&&v==='subtle')return["Secondary","Helper text, metadata, placeholder"];
+ if(t==='border'&&v==='bold')return["Strong","Inputs, checkboxes, outline buttons (3:1)"];
+ if(t==='border'&&v==='default')return["Light","Dividers, card and table outlines"];
+ if(t==='border'&&v==='subtle')return["Quiet","Edge of a light-tint variant"];
+ if(t==='border'&&v==='std')return["Standard","Edge of an outline variant"];
+ return L.level[v]||[v,""];};
+const COLOR_QS=[
+ {k:'what',ask:'What are you styling?',hint:'Start with the thing you are coloring.'},
+ {k:'on',ask:'What is it sitting on?',hint:'Text and icons change on bold fills so they stay readable.'},
+ {k:'purpose',ask:'What is it for?',hint:'Pick the job it does, not the color you want.'},
+ {k:'level',ask:'How much should it stand out?',hint:''},
+ {k:'state',ask:'Does it change when people interact with it?',hint:''}];
+
+/* ---------- TEXT ---------- */
+const TS=[
+ ["heading/page","title","In-app page title","The H1, one per page",700,32,40,"In-app page title. One per page, the H1 (study title, \"My studies\")."],
+ ["heading/page-sm","title","Sign in, sign up or onboarding","Auth and onboarding screens",700,24,28,"Page title for auth and onboarding screens (sign in, sign up, MFA, key generation)."],
+ ["heading/display","title","Marketing pages only","Never in product UI",700,40,48,"Marketing only (landing pages, promotional material). Not for product UI."],
+ ["heading/card","heading","Card title or large modal title","",700,20,24,"Card titles (e.g. \"Studies for review\") and large modal titles (Modal header size=lg)."],
+ ["heading/minor","heading","Modal title, or a heading inside a card","Below the card title",700,16,20,"Confirmation and standard modal titles (Modal header size=md); headings inside a card below the card title."],
+ ["body/lg","body","Lead text above a form or section","20px, use sparingly",400,20,28,"Lead or intro text above a form or section. Use sparingly."],
+ ["body/md","body","Default body copy","16px: paragraphs, form values",400,16,24,"Default body copy: paragraphs, proposal content, form values."],
+ ["body/md-semibold","body","Bold words inside 16px body","Inline emphasis only",600,16,24,"Inline emphasis in 16px body copy only. For component text use ui/lg."],
+ ["body/sm","body","Banners, helper text, table cells","14px",400,14,20,"Small body: banner and notification body, helper text, table cells, footer."],
+ ["body/sm-semibold","body","Bold words inside 14px body","Inline emphasis only",600,14,20,"Inline emphasis in 14px body copy only (e.g. {Research Lab} in banners). For component text use ui/md."],
+ ["body/xs","body","Field descriptions, errors, fine print","12px",400,12,16,"Supporting small text: field descriptions, character counters, and error messages on Small inputs; metadata; fine print."],
+ ["label/lg","label","Label on a Medium input","16 Bold",700,16,24,"Field labels on Medium-size inputs (Small inputs use label/md). 16 Bold so labels stay distinct from SemiBold inline emphasis."],
+ ["label/md","label","Label on a Small input, or a section label","Also banner titles",700,14,20,"Field labels, section labels in long forms, banner titles. 14 Bold so it stands apart from 14 SemiBold inline emphasis."],
+ ["ui/lg","ui","Large buttons, tabs, nav items","16 SemiBold",600,16,20,"Component text, 16 SemiBold. Buttons, tabs, and nav items at large size."],
+ ["ui/md","ui","Buttons, tabs, badges, nav items","14 SemiBold, the usual one",600,14,20,"Component text, 14 SemiBold. Buttons, tabs, badges, nav items, segmented controls, and titles of options that have a description."],
+ ["ui/sm","ui","Small badges, table headers, compact controls","12 SemiBold",600,12,16,"Component text, 12 SemiBold. Small badges, table headers, compact controls, and titles of small options that have a description."],
+ ["ui/xs","ui","One-word tiny badges and xs pills only","10 SemiBold, the exception",600,10,12,"Component text, 10 SemiBold. Exception to the type scale: one-word tiny badges and xs pills only."],
+ ["link/md","link","Link in 16px text","At rest",600,16,24,"Inline links at 16px. No underline at rest; underline on hover."],
+ ["link/md-hover","link","Link in 16px text, hovered","Underlined",600,16,24,"Hover state of link/md (underlined). For hover variants and Figma prototypes."],
+ ["link/sm","link","Link in 14px text","At rest",600,14,20,"Inline links at 14px. No underline at rest; underline on hover."],
+ ["link/sm-hover","link","Link in 14px text, hovered","Underlined",600,14,20,"Hover state of link/sm (underlined). For hover variants and Figma prototypes."],
+ ["eyebrow/lg","eyebrow","Study type above the page title","e.g. Secondary analysis study",600,14,20,"Study-type eyebrow on the page header. Type in sentence case; the style uppercases it."],
+ ["eyebrow/sm","eyebrow","Step marker on a card","e.g. Step 1",600,12,16,"Step marker on the card sub-header. Type in sentence case; the style uppercases it."],
+ ["doc/title","doc","Spec page title","",700,40,48,"Designers only. Page title on documentation frames. Never in product UI or dev handoff."],
+ ["doc/section","doc","Spec section title","",700,32,40,"Designers only. Section titles on documentation frames."],
+ ["doc/subsection","doc","Spec sub-heading","",700,20,28,"Designers only. Sub-headings inside doc sections."],
+ ["doc/lead","doc","Spec intro paragraph","",400,20,28,"Designers only. Intro paragraph under the page title."],
+ ["doc/body","doc","Spec body and bullets","",400,16,24,"Designers only. Doc descriptions and bullet lists."],
+ ["doc/eyebrow","doc","Spec eyebrow","",600,12,16,"Designers only. Eyebrow above the page title. Type in caps."],
+ ["doc/table-header","doc","Spec table header","",700,14,20,"Designers only. Table column headers on doc pages."]
+].map(([name,kind,pick,ph,w,size,lh,desc])=>({name,kind,pick,ph,w,size,lh,desc}));
+const KIND={title:["A page title","The biggest heading on a screen"],heading:["A card, modal or section heading",""],body:["Paragraphs and running text","Body copy, helper text, small print"],label:["A form or section label","Field labels"],ui:["Text inside a component","Buttons, tabs, badges, nav items"],link:["A link","Inline links in text"],eyebrow:["A small label above a title","Uppercase marker"],doc:["Spec or documentation pages","Designers only, never in product"]};
+const TEXT_QS=[{k:'kind',ask:'What kind of text is it?',hint:'Pick what the words do on the screen.'},{k:'name',ask:'Where is it used?',hint:''}];
+
+/* ---------- SPACE & SIZE ---------- */
+const SZ=[
+ ["spacing/xxs","spacing",4,"Tightly linked","An icon and its label"],
+ ["spacing/xs","spacing",8,"Closely related","A label and its field, items in a group"],
+ ["spacing/sm","spacing",12,"Compact","Small groups of controls, tight padding"],
+ ["spacing/md","spacing",16,"The default","Standard padding and gaps"],
+ ["spacing/lg","spacing",24,"Roomy","Card padding, grid gutters"],
+ ["spacing/xl","spacing",32,"Separate blocks","A heading to its section"],
+ ["spacing/xxl","spacing",40,"Major sections","Top of content to the eyebrow"],
+ ["control-height/xs","height",32,"Compact","Buttons in dense tables and toolbars"],
+ ["control-height/sm","height",36,"Default","Default button and input height. Inline buttons match inputs"],
+ ["control-height/md","height",40,"Standalone","Standalone actions, touch-friendlier"],
+ ["control-height/lg","height",48,"Prominent","Primary CTA, e.g. page-level submit"],
+ ["radius/xs","radius",2,"Barely rounded","Tags, small chips"],
+ ["radius/sm","radius",4,"Slightly rounded","Inputs, small buttons, badges"],
+ ["radius/md","radius",8,"Rounded","Buttons and controls"],
+ ["radius/lg","radius",16,"Soft","Cards, panels, modals"],
+ ["radius/xl","radius",32,"Very soft","Large containers, feature cards"],
+ ["radius/full","radius",9999,"Fully round","Pills, status badges, progress tracks, avatars"],
+ ["border-width/default","border",1,"Every border","Every outline and divider. Stays the same across states"],
+ ["border-width/selected","border",2,"The selected item","Active tab underline, selected side nav edge"],
+ ["focus-ring/width","focus",2,"Ring thickness","Thickness of the keyboard focus ring"],
+ ["focus-ring/offset","focus",2,"Gap to the element","Space between an element and its focus ring"]
+].map(([name,kind,v,pick,ph])=>({name,kind,v,pick,ph,desc:ph}));
+const SKIND={spacing:["Space between or inside things","Padding, gaps, margins"],height:["The height of a button or input","Control heights"],radius:["How rounded the corners are","Corner radius"],border:["How thick a border is","Border width"],focus:["The keyboard focus ring","Ring width and offset"]};
+const SPACE_QS=[{k:'kind',ask:'What are you sizing?',hint:''},{k:'name',ask:'How should it feel?',hint:'Pick by how related or prominent things are, not by pixels.'}];
+
+/* ---------- ENGINE ---------- */
+const TRACKS={color:{label:'Color',items:COLOR,qs:COLOR_QS},text:{label:'Text style',items:TS,qs:TEXT_QS},space:{label:'Space and size',items:SZ,qs:SPACE_QS}};
+let track='color',ans={},auto=new Set();
+const optLabel=(k,v,items)=>{
+ if(track==='color'){if(k==='level')return levelLabel(ans.what,v);return (L[k]&&L[k][v])||[v,''];}
+ if(k==='kind')return (track==='text'?KIND:SKIND)[v];
+ const it=items.find(x=>x.name===v);return [it.pick,it.ph];};
+const matches=()=>TRACKS[track].items.filter(t=>Object.entries(ans).every(([k,v])=>t[k]===v));
+function nextQ(){
+ const {qs}=TRACKS[track];
+ for(const q of qs){if(q.k in ans)continue;
+  const vals=[...new Set(matches().map(t=>t[q.k]))];
+  if(vals.length===1){ans[q.k]=vals[0];auto.add(q.k);continue;}
+  return {q,vals};}
+ return null;}
+function namePattern(m){
+ if(track!=='color'||m.length===1)return '';
+ if(false){const n=m.length===1?m[0].name:null;return n?`<b>${esc(n)}</b>`:`<b>${ans.kind?esc(m[0].name.split('/')[0]):'group'}</b> / size`;}
+ const one=m.length===1?m[0]:null;
+ if(one)return one.name.split('/').map(p=>`<b>${esc(p)}</b>`).join(' / ');
+ const p=ans.what||'property';
+ return `<b>${esc(p)}</b> / role / emphasis / state`;}
+function render(){
+ $('tracks').innerHTML=Object.entries(TRACKS).map(([k,t])=>`<button aria-pressed="${k===track}" data-track="${k}">${t.label}</button>`).join('');
+ const nq=nextQ();
+ const {qs,items}=TRACKS[track];
+ $('done').innerHTML=qs.filter(q=>q.k in ans&&!auto.has(q.k)&&ans[q.k]!=='na').map(q=>{const [a]=optLabel(q.k,ans[q.k],items);const fixed=auto.has(q.k);
+  return `<div class="ans"><span><small>${esc(q.ask)}</small><b>${esc(a)}</b>${fixed?' <small style="display:inline">(the only option)</small>':''}</span><button data-change="${q.k}" ${fixed?'disabled':''}>Change</button></div>`;}).join('');
+ if(nq){const {q,vals}=nq;
+  $('q').innerHTML=`<h2>${esc(q.ask)}</h2><p class="hint">${esc(q.hint||'')}</p><div class="opts">${vals.map(v=>{const [a,b]=optLabel(q.k,v,items);return `<button class="opt" data-k="${q.k}" data-v="${esc(v)}"><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</button>`;}).join('')}</div>${Object.keys(ans).length?'<button class="start" data-reset="1">Start over</button>':''}`;}
+ else $('q').innerHTML=`<h2>That's your token.</h2><p class="hint">Change any answer above to explore nearby options.</p><button class="start" data-reset="1">Find another token</button>`;
+ renderResult(matches());}
+function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}">Copy</button>`;}
+let query='';
+function guard(desc){const d=desc.toLowerCase();let g='';
+ if(d.includes('marketing only'))g='Marketing only';
+ else if(d.includes('designers only'))g='Designers only, never in product';
+ else if(d.includes('not for')||d.includes('never use')||d.includes('never in'))g='Check the usage rule';
+ else if(d.includes('exception'))g='Exception, use rarely';
+ return g?`<div class="badge" title="${esc(desc)}">⚠ ${g}</div>`:'';}
+const STOP=new Set(['a','an','the','for','of','on','in','to','token','tokens','style','styles','color','colour','colors']);
+const SYN={hero:['display','marketing'],headline:['heading','title'],h1:['heading/page'],title:['heading','title'],caption:['body/xs','fine print'],small:['sm','xs'],cta:['primary','button'],button:['button','control-height'],error:['danger','error'],destructive:['danger','destructive'],delete:['danger','delete'],red:['danger','red/'],green:['success'],success:['success'],yellow:['warning'],orange:['warning'],blue:['info','link'],purple:['highlight','magenta'],gray:['neutral','gray'],grey:['neutral','gray'],alert:['banner','danger','warning'],toast:['toast','popover'],modal:['modal','popover','scrim'],padding:['spacing','padding'],margin:['spacing','margin'],gap:['spacing','gap'],corner:['radius'],round:['radius'],rounded:['radius'],stroke:['border'],outline:['border','outline'],divider:['border','divider'],background:['bg/'],fill:['bg/','fill'],font:['text style','body','heading'],nav:['navbar','nav'],sidebar:['navbar'],tooltip:['inverse','tooltip'],focus:['focus']};
+function searchAll(q){
+ const terms=q.toLowerCase().split(/\s+/).filter(x=>x&&!STOP.has(x));if(!terms.length)return {exact:[],close:[]};
+ const scored=[];
+ for(const [k,tr] of Object.entries(TRACKS))for(const t of tr.items){
+  const hay=[t.name,t.desc,t.pick,t.ph,t.l,t.d,t.pl,t.pd,t.kind&&(KIND[t.kind]||SKIND[t.kind]||[]).join(' '),t.purpose&&L.purpose[t.purpose]&&L.purpose[t.purpose].join(' ')].filter(Boolean).join(' ').toLowerCase();
+  let s=0;for(const x of terms){if(hay.includes(x)||(SYN[x]||[]).some(y=>hay.includes(y)))s++;}
+  if(s)scored.push([k,t,s]);}
+ scored.sort((a,b)=>b[2]-a[2]);
+ return {exact:scored.filter(x=>x[2]===terms.length),close:scored.filter(x=>x[2]<terms.length)};}
+function copyRow(label,val){return `<div><small>${label}</small><code>${esc(val)}</code>${copyBtn(val)}</div>`;}
+function renderResult(m){
+ const r=$('result');
+ if(query){const {exact,close}=searchAll(query);const hits=exact.length?exact:close.slice(0,12);
+  r.innerHTML=`<p class="muted">${exact.length?`${exact.length} match${exact.length===1?'':'es'} for “${esc(query)}”.`:hits.length?`No exact match for “${esc(query)}”. Closest:`:`Nothing matches “${esc(query)}”. Try a use, like banner or button.`}</p><div class="list">${hits.slice(0,50).map(([k,t])=>`<button data-pick="${esc(t.name)}" data-ptrack="${k}">${k==='color'?`<span class="dot" style="background:${t.l}"></span>`:''}${esc(t.name)}<span class="tag">${TRACKS[k].label}</span></button>`).join('')}</div><button class="start" data-clear="1">Clear search</button>`;return;}
+ const np=namePattern(m);const pat=np?`<p class="name">${np}</p>`:'';
+ if(m.length!==1){r.innerHTML=pat+`<p class="muted">${m.length} ${track==='text'?'styles':'tokens'} still fit. Keep answering, or pick one.</p><div class="list">${m.slice(0,40).map(t=>`<button data-pick="${esc(t.name)}">${track==='color'?`<span class="dot" style="background:${t.l}"></span>`:''}${esc(t.name)}</button>`).join('')}</div>`;return;}
+ const t=m[0];
+ if(track==='color'){const v=cssVar(t.name);
+  r.innerHTML=pat+guard(t.desc)+`<p class="tok">${esc(t.name)}</p><div class="copies">${copyRow('Figma',t.name)}${copyRow('CSS',`var(${v})`)}</div>
+  <div class="sw"><div><i><span style="background:${t.l}"></span></i><p><b>Light</b><small>${esc(t.pl)} · ${t.l}</small></p></div><div><i><span style="background:${t.d}"></span></i><p><b>Dark</b><small>${esc(t.pd)} · ${t.d}</small></p></div></div>
+  <p class="desc">${esc(t.desc)}</p>${pairs(t)}`;}
+ else if(track==='text'){const css=`font: ${t.w} ${t.size}px/${t.lh}px "Open Sans", sans-serif`;const up=t.kind==='eyebrow'||t.name==='doc/eyebrow';
+  const sample=t.kind==='link'?'View study details':up?'Secondary analysis study':t.kind==='ui'?'Submit proposal':t.kind==='label'?'Study title':t.kind==='body'||t.name==='doc/body'||t.name==='doc/lead'?'Researchers submit code that runs inside the data enclave, so private records never leave.':'Studies for review';
+  r.innerHTML=pat+guard(t.desc)+`<p class="tok">${esc(t.name)}</p><div class="copies">${copyRow('Figma',t.name)}${copyRow('CSS',css)}</div>
+  <div class="preview"><div style="font-family:'Open Sans',sans-serif;font-weight:${t.w};font-size:${t.size}px;line-height:${t.lh}px;${up?'text-transform:uppercase;':''}${t.kind==='link'?`color:var(--brand);${t.name.endsWith('hover')?'text-decoration:underline;':''}`:''}">${sample}</div></div>
+  <dl class="specs"><dt>Font</dt><dd>Open Sans ${t.w===700?'Bold':t.w===600?'SemiBold':'Regular'}</dd><dt>Size / line</dt><dd>${t.size} / ${t.lh}px</dd></dl>
+  <p class="desc" style="margin-top:14px">${esc(t.desc)}</p>`;}
+ else{const v=cssVar(t.name);const px=t.v===9999?'9999px':t.v+'px';
+  let demo='';
+  if(t.kind==='spacing')demo=`<div style="display:flex;align-items:center"><span class="dot" style="width:28px;height:28px;background:var(--tint)"></span><span style="width:${t.v}px;height:2px;background:var(--brand)"></span><span class="dot" style="width:28px;height:28px;background:var(--tint)"></span><span class="ruler" style="margin-left:12px">${px}</span></div>`;
+  if(t.kind==='height')demo=`<div style="display:flex;align-items:center;gap:12px"><span style="height:${t.v}px;padding:0 16px;display:flex;align-items:center;background:var(--brand);color:var(--on-brand);border-radius:4px;font:600 14px 'Open Sans',sans-serif">Button</span><span class="ruler">${px} tall</span></div>`;
+  if(t.kind==='radius')demo=`<div style="display:flex;align-items:center;gap:12px"><span style="width:120px;height:56px;border:2px solid var(--brand);border-radius:${t.v}px;background:var(--tint)"></span><span class="ruler">${px}</span></div>`;
+  if(t.kind==='border')demo=`<div style="display:flex;align-items:center;gap:12px"><span style="width:120px;height:56px;border:${t.v}px solid var(--brand);border-radius:8px"></span><span class="ruler">${px}</span></div>`;
+  if(t.kind==='focus')demo=`<div style="display:flex;align-items:center;gap:16px;padding:6px"><span style="height:36px;padding:0 16px;display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;outline:2px solid #039d9b;outline-offset:2px;font:600 14px 'Open Sans',sans-serif">Button</span><span class="ruler">${px}</span></div>`;
+  r.innerHTML=pat+guard(t.desc)+`<p class="tok">${esc(t.name)}</p><div class="copies">${copyRow('Figma',t.name)}${copyRow('CSS',`var(${v})`)}</div><div class="preview">${demo}</div><p class="desc">${esc(t.desc)}.</p>`;}}
+function pairs(t){
+ let p=COLOR.filter(x=>x.name!==t.name&&x.purpose===t.purpose&&x.prop!==t.prop&&x.state===t.state&&!['content','surface','disabled','focus'].includes(t.purpose));
+ if(t.prop==='bg')p=p.filter(x=>t.level==='bold'?x.on==='bold'||x.level==='bold':x.on!=='bold'&&x.level!=='bold');
+ else p=p.filter(x=>x.prop==='bg'?(t.on==='bold'?x.level==='bold':x.level!=='bold'):x.on===t.on&&(x.level===t.level||x.level==='std'||t.level==='std'));
+ if(t.prop==='bg'&&t.level==='bold'&&!p.some(x=>x.prop==='text'))p.push(...COLOR.filter(x=>x.name==='text/on-bold'||x.name==='icon/on-bold'));
+ if(!p.length)return'';
+ return `<p class="label">OFTEN USED WITH</p><div class="pairs">${p.slice(0,5).map(x=>`<button data-jump="${esc(x.name)}"><span class="dot" style="background:${x.l}"></span>${esc(x.name)}</button>`).join('')}</div>`;}
+function pickToken(name){const t=TRACKS[track].items.find(x=>x.name===name);ans={};auto=new Set();for(const q of TRACKS[track].qs)ans[q.k]=t[q.k];}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.track){track=d.track;ans={};auto=new Set();}
+ else if(d.k){ans[d.k]=d.v;query='';$('search').value='';}
+ else if(d.change){const qs=TRACKS[track].qs;const i=qs.findIndex(q=>q.k===d.change);for(const q of qs.slice(i)){delete ans[q.k];auto.delete(q.k);}}
+ else if(d.reset){ans={};auto=new Set();}
+ else if(d.clear){query='';$('search').value='';}
+ else if(d.pick){if(d.ptrack){track=d.ptrack;query='';$('search').value='';}pickToken(d.pick);}
+ else if(d.jump){track='color';pickToken(d.jump);}
+ else if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}).catch(()=>{b.textContent='Select and copy';});return;}
+ else return;
+ render();});
+$('search').addEventListener('input',e=>{query=e.target.value.trim();renderResult(matches());});
+render();
+}
+</script>
+</body>
+</html>
