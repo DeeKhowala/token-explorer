@@ -1,2 +1,2 @@
-# si-token-explorer
+# token-explorer
 Design system token explorer for SafeInsights
