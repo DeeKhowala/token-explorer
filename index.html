@@ -57,7 +57,8 @@ header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
 .sw i{display:block;height:72px;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:12px 12px;background-position:0 0,6px 6px}
 .sw i span{display:block;height:100%}
 .sw .cap{display:block;padding:8px 10px;font-size:13px}
-.sw .cap b{display:block;font-weight:600}.sw .cap small{display:block;color:var(--muted);font-family:"Roboto Mono",monospace}
+.sw .cap b{display:block;font-weight:600}.sw .cap small.note{font-family:Inter,sans-serif;margin-top:4px}
+.sw .cap small{display:block;color:var(--muted);font-family:"Roboto Mono",monospace}
 .desc{margin:0;font-size:15px}
 .label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin:18px 0 8px}
 .pairs{display:flex;flex-wrap:wrap;gap:6px}
@@ -116,6 +117,7 @@ const $=id=>document.getElementById(id);
 const cssVar=n=>'--si-'+n.replace(/\//g,'-');
 
 /* ---------- COLOR ---------- */
+const PORDER=['content','surface','nav','tooltip','primary','interactive','link','disabled','focus','danger','warning','success','info','highlight','neutral','any','tag','marketing'];
 const STATUS=["danger","warning","success","info","highlight","neutral"];
 const COLOR=RAW.map(([name,l,d,pl,pd,desc])=>{
  const [prop,...s]=name.split('/');let role=NONE,emph=NONE,st=[];
@@ -124,11 +126,12 @@ const COLOR=RAW.map(([name,l,d,pl,pd,desc])=>{
  let what=prop;
  let purpose;
  if(name.includes('disabled'))purpose='disabled';
+ else if(name==='border/selected')purpose='interactive';
  else if(emph==='inverse')purpose='tooltip';
  else if(role==='surface')purpose='surface';
  else if(role==='navbar')purpose='nav';
  else if(role==='primary')purpose='primary';
- else if(role==='interactive'||role==='selected')purpose='interactive';
+ else if(role==='interactive'||role==='selected'||name.startsWith('bg/selected'))purpose='interactive';
  else if(role==='link')purpose='link';
  else if(STATUS.includes(role))purpose=role;
  else if(role==='indicator')purpose='highlight';
@@ -145,17 +148,20 @@ const COLOR=RAW.map(([name,l,d,pl,pd,desc])=>{
 });
 const L={
  what:{bg:["A background or fill","Pages, cards, buttons, banners, badges"],text:["Text","Headings, body, labels, button text"],icon:["An icon","Standalone and inline icons"],border:["A border or divider","Outlines, dividers, input edges"]},
- purpose:{content:["Everyday content","Body, headings, dividers, inputs"],surface:["A page, card, menu or panel","Layers the UI sits on"],primary:["The main action","Brand navy: primary buttons, checkboxes, tabs"],interactive:["A clickable row, menu item or option","Ghost fills, hover, selected options"],link:["A text link",""],danger:["An error or a destructive action","Ended negatively, delete"],warning:["A warning","They must act"],success:["Something that worked","Confirmed positive"],info:["Info, or something waiting","Informational, in progress"],highlight:["Something new or promotional","New, notifications, unread"],neutral:["Something inactive","Draft, withdrawn"],tag:["A tag that only tells items apart","No meaning, no state"],disabled:["Something disabled",""],focus:["The keyboard focus ring","Only when tabbing"],nav:["The left navigation",""],tooltip:["A tooltip","Inverted surface"],marketing:["Marketing pages only","Never in product screens"],any:["Most bold fills","Danger, success, info, highlight, neutral, the nav"]},
- on:{plain:["White, the page or a light tint","Most of the UI"],bold:["A bold, solid fill","Primary or danger buttons, bold banners"],tint:["Inside a light banner or toast",""],nav:["The dark left navigation",""],tooltip:["A tooltip",""]},
+ purpose:{content:["Everyday content","Body, headings, dividers, inputs"],surface:["A page, card, menu or panel","Surfaces, plus the modal backdrop"],primary:["The main action","Primary buttons, checkboxes, active tabs"],interactive:["A clickable row, menu item or option","Hover, pressed and selected states"],link:["A text link","Inline links, hover, visited"],danger:["An error or a destructive action","Errors, delete buttons"],warning:["Something that needs action","The user must act to move on"],success:["Something that worked","Success, approved"],info:["Info, or something waiting","In progress, informational"],highlight:["Something new or unread","Notifications, unread dot, promotions"],neutral:["Something inactive","Draft, withdrawn"],tag:["A tag that only tells items apart","No meaning, no state"],disabled:["Something disabled","Disabled buttons, inputs, checkboxes"],focus:["The keyboard focus ring","Only when tabbing"],nav:["The left navigation","The nav bar and its items"],tooltip:["A tooltip","Inverted: dark in light mode"],marketing:["Marketing pages only","Never in product screens"],any:["Any other bold fill","Danger, success, info, highlight, neutral, the nav"]},
+ on:{plain:["White, the page or a light tint","Most of the UI"],bold:["A bold, solid fill","Primary or danger buttons, bold banners"],tint:["Inside a light banner or toast","Dividers inside banners and toasts"],nav:["The dark left navigation","The nav bar and its items"],tooltip:["A tooltip","Text and icons on the inverted surface"]},
  level:{bold:["Bold","Solid fill, stands out"],subtle:["Quiet","Light tint, calmer"],std:["Standard",""],default:["Regular","Body text, labels, dividers"],heading:["A heading","Page, section and card titles"],page:["The app canvas","Behind everything"],raised:["A card or panel","Cards, top nav, panels"],sunken:["Recessed","Table headers, wells, code"],popover:["Floating","Menus, modals, toasts"],scrim:["Behind a modal","Dims the page"],gray:["Gray tag",""]},
  state:{rest:["At rest","Default look"],hover:["On hover",""],pressed:["While pressed",""],selected:["Selected","Chosen, active"],"selected-hover":["Selected and hovered",""],visited:["Visited",""],disabled:["Disabled",""]}
 };
-const levelLabel=(t,v)=>{
+const PDESC={text:{content:'Body, headings, labels',primary:'Text on secondary and subtle buttons'},border:{content:'Dividers, outlines, inputs',primary:'Outline of secondary buttons',interactive:'Selected or active edge: tab underline, input being edited'},icon:{content:'Standalone icons, table actions',danger:'Delete icon on hover'},'text@bold':{primary:'Text on primary buttons',warning:'Text on bold yellow banners and badges'},'icon@bold':{}},
+ODESC={text:{nav:'Selected item label. Other nav text: Any other bold fill'},border:{nav:'Nav dividers and the selected item edge'}},
+levelLabel=(t,v)=>{
+ if(t==='bg'&&v==='std'&&ans.purpose==='highlight')return["Unread dot","Notification indicator"];
  if(t==='text'&&v==='subtle')return["Secondary","Helper text, metadata, placeholder"];
  if(t==='border'&&v==='bold')return["Strong","Inputs, checkboxes, outline buttons (3:1)"];
  if(t==='border'&&v==='default')return["Light","Dividers, card and table outlines"];
- if(t==='border'&&v==='subtle')return["Quiet","Edge of a light-tint variant"];
- if(t==='border'&&v==='std')return["Standard","Edge of an outline variant"];
+ if(t==='border'&&v==='subtle')return["Quiet","Light banners and badges"];
+ if(t==='border'&&v==='std')return["Outline","Outlined banners and badges"];
  return L.level[v]||[v,""];};
 const COLOR_QS=[
  {k:'what',ask:'What are you styling?',hint:'Start with the thing you are coloring.'},
@@ -196,8 +202,8 @@ const TS=[
  ["doc/body","doc","Spec body and bullets","",400,16,24,"Designers only. Doc descriptions and bullet lists."],
  ["doc/eyebrow","doc","Spec eyebrow","",600,12,16,"Designers only. Eyebrow above the page title. Type in caps."],
  ["doc/table-header","doc","Spec table header","",700,14,20,"Designers only. Table column headers on doc pages."]
-].map(([name,kind,pick,ph,w,size,lh,desc])=>({name,kind,pick,ph,w,size,lh,desc}));
-const KIND={title:["A page title","The biggest heading on a screen"],heading:["A card, modal or section heading",""],body:["Paragraphs and running text","Body copy, helper text, small print"],label:["A form or section label","Field labels"],ui:["Text inside a component","Buttons, tabs, badges, nav items"],link:["A link","Inline links in text"],eyebrow:["A small label above a title","Uppercase marker"],doc:["Spec or documentation pages","Designers only, never in product"]};
+].map(([name,kind,pick,ph,w,size,lh,desc])=>({name,kind,pick,ph:ph||`${size} ${w===700?'Bold':w===600?'SemiBold':'Regular'}`,w,size,lh,desc}));
+const KIND={title:["A page title","The biggest heading on a screen"],heading:["A card, modal or section heading","Below the page title"],body:["Paragraphs and running text","Body copy, helper text, small print"],label:["A form or section label","Field labels"],ui:["Text inside a component","Buttons, tabs, badges, nav items"],link:["A link","Inline links in text"],eyebrow:["A small label above a title","Uppercase marker"],doc:["Spec or documentation pages","Designers only, never in product"]};
 const TEXT_QS=[{k:'kind',ask:'What kind of text is it?',hint:'Pick what the words do on the screen.'},{k:'name',ask:'Where is it used?',hint:''}];
 
 /* ---------- SPACE & SIZE ---------- */
@@ -225,13 +231,15 @@ const SZ=[
  ["focus-ring/offset","focus",2,"Gap to the element","Space between an element and its focus ring"]
 ].map(([name,kind,v,pick,ph])=>({name,kind,v,pick,ph,desc:ph}));
 const SKIND={spacing:["Space between or inside things","Padding, gaps, margins"],height:["The height of a button or input","Control heights"],radius:["How rounded the corners are","Corner radius"],border:["How thick a border is","Border width"],focus:["The keyboard focus ring","Ring width and offset"]};
-const SPACE_QS=[{k:'kind',ask:'What are you sizing?',hint:''},{k:'name',ask:'How should it feel?',hint:'Pick by how related or prominent things are, not by pixels.'}];
+const SPACE_QS=[{k:'kind',ask:'What are you sizing?',hint:''},{k:'name',ask:'How should it feel?',askBy:{spacing:'How related are the things?',height:'How prominent is the control?',radius:'How rounded should it be?',border:'Which border is it?',focus:'Which part of the ring?'},hint:'Pick by how related or prominent things are, not by pixels.',hintBy:{border:'',focus:''}}];
+const askOf=q=>(q.askBy&&q.askBy[ans.kind])||q.ask;
+const hintOf=q=>(q.hintBy&&ans.kind in q.hintBy)?q.hintBy[ans.kind]:(q.hint||'');
 
 /* ---------- ENGINE ---------- */
 const TRACKS={color:{label:'Color',items:COLOR,qs:COLOR_QS},text:{label:'Text style',items:TS,qs:TEXT_QS},space:{label:'Space and size',items:SZ,qs:SPACE_QS}};
 let track='color',ans={},auto=new Set(),mode='l';
 const optLabel=(k,v,items)=>{
- if(track==='color'){if(k==='level')return levelLabel(ans.what,v);return (L[k]&&L[k][v])||[v,''];}
+ if(track==='color'){if(k==='level')return levelLabel(ans.what,v);const b=(L[k]&&L[k][v])||[v,''];const o=k==='purpose'?PDESC[ans.what+(ans.on==='bold'?'@bold':'')]:k==='on'?ODESC[ans.what]:null;return o&&o[v]!==undefined?[b[0],o[v]]:b;}
  if(k==='kind')return (track==='text'?KIND:SKIND)[v];
  const it=items.find(x=>x.name===v);return [it.pick,it.ph];};
 const matches=()=>TRACKS[track].items.filter(t=>Object.entries(ans).every(([k,v])=>t[k]===v));
@@ -239,7 +247,9 @@ function nextQ(){
  const {qs}=TRACKS[track];
  for(const q of qs){if(q.k in ans)continue;
   const vals=[...new Set(matches().map(t=>t[q.k]))];
+  if(q.k==='purpose')vals.sort((a,b)=>PORDER.indexOf(a)-PORDER.indexOf(b));
   if(vals.length===1){ans[q.k]=vals[0];auto.add(q.k);continue;}
+  if(q.k==='state'){const SO=['rest','hover','pressed','selected','selected-hover','visited','disabled'];vals.sort((a,b)=>SO.indexOf(a)-SO.indexOf(b));}
   return {q,vals};}
  return null;}
 function namePattern(m){
@@ -254,11 +264,14 @@ function render(){
  const nq=nextQ();
  const {qs,items}=TRACKS[track];
  $('done').innerHTML=qs.filter(q=>q.k in ans&&!auto.has(q.k)&&ans[q.k]!=='na').map(q=>{const [a]=optLabel(q.k,ans[q.k],items);const fixed=auto.has(q.k);
-  return `<div class="ans"><span><small>${esc(q.ask)}</small><b>${esc(a)}</b>${fixed?' <small style="display:inline">(the only option)</small>':''}</span><button data-change="${q.k}" ${fixed?'disabled':''}>Change</button></div>`;}).join('');
+  return `<div class="ans"><span><small>${esc(askOf(q))}</small><b>${esc(a)}</b>${fixed?' <small style="display:inline">(the only option)</small>':''}</span><button data-change="${q.k}" ${fixed?'disabled':''}>Change</button></div>`;}).join('');
  if(nq){const {q,vals}=nq;
-  $('q').innerHTML=`<h2>${esc(q.ask)}</h2><p class="hint">${esc(q.hint||'')}</p><div class="opts">${vals.map(v=>{const [a,b]=optLabel(q.k,v,items);return `<button class="opt" data-k="${q.k}" data-v="${esc(v)}"><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</button>`;}).join('')}</div>${Object.keys(ans).length?'<button class="start" data-reset="1">Start over</button>':''}`;}
+  $('q').innerHTML=`<h2>${esc(askOf(q))}</h2><p class="hint">${esc(hintOf(q))}</p><div class="opts">${vals.map(v=>{const [a,b]=optLabel(q.k,v,items);return `<button class="opt" data-k="${q.k}" data-v="${esc(v)}"><b>${esc(a)}</b>${b?`<small>${esc(b)}</small>`:''}</button>`;}).join('')}</div>${Object.keys(ans).length?'<button class="start" data-reset="1">Start over</button>':''}`;}
  else $('q').innerHTML=`<h2>That's your token.</h2><p class="hint">Change any answer above to explore nearby options.</p><button class="start" data-reset="1">Find another token</button>`;
  renderResult(matches());}
+const isAlpha=h=>/^#[0-9a-f]{8}$/i.test(h);
+const onSurf=(h,surf)=>isAlpha(h)?` style="background:${surf}"`:'';
+const surfNote=(h,where)=>isAlpha(h)?`<small class="note">See-through. Shown on a ${where}.</small>`:'';
 function copyBtn(v){return `<button class="copy" data-copy="${esc(v)}">Copy</button>`;}
 let query='';
 function guard(desc){const d=desc.toLowerCase();let g='';
@@ -288,7 +301,7 @@ function renderResult(m){
  const t=m[0];
  if(track==='color'){const v=cssVar(t.name);
   r.innerHTML=pat+guard(t.desc)+`<div class="tokrow"><p class="tok">${esc(t.name)}</p>${copyBtn(t.name)}</div><div class="copies">${copyRow('CSS',`var(${v})`)}</div>
-  <div class="sw" role="group" aria-label="Preview colors in"><button data-mode="l" aria-pressed="${mode==='l'}"><i><span style="background:${t.l}"></span></i><span class="cap"><b>Light</b><small>${esc(t.pl)} · ${t.l}</small></span></button><button data-mode="d" aria-pressed="${mode==='d'}"><i><span style="background:${t.d}"></span></i><span class="cap"><b>Dark</b><small>${esc(t.pd)} · ${t.d}</small></span></button></div>
+  <div class="sw" role="group" aria-label="Preview colors in"><button data-mode="l" aria-pressed="${mode==='l'}"><i${onSurf(t.l,'#ffffff')}><span style="background:${t.l}"></span></i><span class="cap"><b>Light</b><small>${esc(t.pl)} · ${t.l}</small>${surfNote(t.l,'white card')}</span></button><button data-mode="d" aria-pressed="${mode==='d'}"><i${onSurf(t.d,'#20242b')}><span style="background:${t.d}"></span></i><span class="cap"><b>Dark</b><small>${esc(t.pd)} · ${t.d}</small>${surfNote(t.d,'dark card')}</span></button></div>
   <p class="desc">${esc(t.desc)}</p>${pairs(t)}`;}
  else if(track==='text'){const css=`font: ${t.w} ${t.size}px/${t.lh}px "Open Sans", sans-serif`;const up=t.kind==='eyebrow'||t.name==='doc/eyebrow';
   const sample=t.kind==='link'?'View study details':up?'Secondary analysis study':t.kind==='ui'?'Submit proposal':t.kind==='label'?'Study title':t.kind==='body'||t.name==='doc/body'||t.name==='doc/lead'?'Researchers submit code that runs inside the data enclave, so private records never leave.':'Studies for review';
