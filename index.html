@@ -16,7 +16,7 @@ code,.mono{font-family:"Roboto Mono",ui-monospace,monospace}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid #039d9b;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.wrap{max-width:1200px;margin:0 auto;padding:40px 24px 56px}
+.wrap{max-width:1200px;margin:0 auto;padding:56px 24px}
 header{margin-bottom:24px}
 .exp{display:inline-block;vertical-align:middle;margin-left:12px;font-size:13px;font-weight:600;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--muted)}
 h1{font-size:clamp(30px,4vw,44px);line-height:1.05}
@@ -27,9 +27,10 @@ header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-.done{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.done{display:flex;flex-direction:column;margin-bottom:20px}
 .done:empty{display:none}
-.ans{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px;background:var(--soft)}
+.ans{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+.ans:first-child{padding-top:0}
 .ans span{flex:1;font-size:14px}.ans small{display:block;color:var(--muted);font-size:12px}
 .ans b{font-weight:600}
 .ans button{border:0;background:none;color:var(--brand);cursor:pointer;font-size:13px;padding:8px 10px;border-radius:6px;min-height:36px}
@@ -46,14 +47,17 @@ header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
 .name b{color:var(--ink);font-weight:500}
 .result{position:sticky;top:16px}
 .tok{font-family:"Roboto Mono",monospace;font-size:clamp(18px,2vw,22px);font-weight:500;overflow-wrap:anywhere;margin:0 0 4px}
+.tokrow{display:flex;align-items:center;gap:10px;margin:0 0 8px}.tokrow .tok{margin:0;flex:1}
 .css{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:14px}
 .copy{border:1px solid var(--line);background:none;border-radius:6px;padding:6px 10px;cursor:pointer;font-size:13px;min-height:32px}
 .sw{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
-.sw div{border-radius:10px;border:1px solid var(--line);overflow:hidden}
+.sw button{display:block;width:100%;text-align:left;padding:0;background:var(--card);border-radius:10px;border:1px solid var(--line);overflow:hidden;cursor:pointer}
+.sw button:hover{border-color:var(--brand)}
+.sw button[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
 .sw i{display:block;height:72px;background-image:linear-gradient(45deg,#ccc 25%,transparent 25%,transparent 75%,#ccc 75%),linear-gradient(45deg,#ccc 25%,#fff 25%,#fff 75%,#ccc 75%);background-size:12px 12px;background-position:0 0,6px 6px}
 .sw i span{display:block;height:100%}
-.sw p{margin:0;padding:8px 10px;font-size:13px}
-.sw p b{font-weight:600}.sw p small{display:block;color:var(--muted);font-family:"Roboto Mono",monospace}
+.sw .cap{display:block;padding:8px 10px;font-size:13px}
+.sw .cap b{display:block;font-weight:600}.sw .cap small{display:block;color:var(--muted);font-family:"Roboto Mono",monospace}
 .desc{margin:0;font-size:15px}
 .label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.03em;margin:18px 0 8px}
 .pairs{display:flex;flex-wrap:wrap;gap:6px}
@@ -69,8 +73,12 @@ header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
 .ruler{display:flex;align-items:center;gap:10px;font-family:"Roboto Mono",monospace;font-size:13px;color:var(--muted)}
 .ruler i{display:block;background:var(--brand);border-radius:2px}
 .foot{color:var(--muted);font-size:13px;margin-top:20px}
-.srch{display:block;margin-bottom:16px}
-.srch input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
+.srch{display:block;position:relative}
+.srch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:var(--muted);pointer-events:none}
+.srch input{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1px solid light-dark(#838a93,#8d939b);border-radius:8px;padding:10px 14px 10px 42px;min-height:44px}
+.srch input::placeholder{color:var(--muted)}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:24px 0 20px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 .srch input:focus{border-color:var(--brand);outline:none}
 .copies{display:flex;flex-direction:column;gap:6px;margin-top:4px}
 .copies div{display:flex;align-items:center;gap:10px;font-size:13px}
@@ -89,7 +97,8 @@ header p{margin:8px 0 0;color:var(--muted);max-width:62ch}
 </header>
 <div class="grid">
   <main class="card">
-    <label class="srch"><input id="search" type="search" autocomplete="off" placeholder="Or search by name, use or hex: banner, disabled, #01215e" aria-label="Search tokens and styles"></label>
+    <label class="srch"><svg viewBox="0 0 256 256" aria-hidden="true"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg><input id="search" type="search" autocomplete="off" placeholder="Search by name, use or hex: banner, disabled, #01215e" aria-label="Search tokens and styles"></label>
+    <div class="or" aria-hidden="true">or answer a few questions</div>
     <div class="done" id="done"></div>
     <section class="q" id="q" aria-live="polite"></section>
   </main>
@@ -220,7 +229,7 @@ const SPACE_QS=[{k:'kind',ask:'What are you sizing?',hint:''},{k:'name',ask:'How
 
 /* ---------- ENGINE ---------- */
 const TRACKS={color:{label:'Color',items:COLOR,qs:COLOR_QS},text:{label:'Text style',items:TS,qs:TEXT_QS},space:{label:'Space and size',items:SZ,qs:SPACE_QS}};
-let track='color',ans={},auto=new Set();
+let track='color',ans={},auto=new Set(),mode='l';
 const optLabel=(k,v,items)=>{
  if(track==='color'){if(k==='level')return levelLabel(ans.what,v);return (L[k]&&L[k][v])||[v,''];}
  if(k==='kind')return (track==='text'?KIND:SKIND)[v];
@@ -273,17 +282,17 @@ function copyRow(label,val){return `<div><small>${label}</small><code>${esc(val)
 function renderResult(m){
  const r=$('result');
  if(query){const {exact,close}=searchAll(query);const hits=exact.length?exact:close.slice(0,12);
-  r.innerHTML=`<p class="muted">${exact.length?`${exact.length} match${exact.length===1?'':'es'} for “${esc(query)}”.`:hits.length?`No exact match for “${esc(query)}”. Closest:`:`Nothing matches “${esc(query)}”. Try a use, like banner or button.`}</p><div class="list">${hits.slice(0,50).map(([k,t])=>`<button data-pick="${esc(t.name)}" data-ptrack="${k}">${k==='color'?`<span class="dot" style="background:${t.l}"></span>`:''}${esc(t.name)}<span class="tag">${TRACKS[k].label}</span></button>`).join('')}</div><button class="start" data-clear="1">Clear search</button>`;return;}
+  r.innerHTML=`<p class="muted">${exact.length?`${exact.length} match${exact.length===1?'':'es'} for “${esc(query)}”.`:hits.length?`No exact match for “${esc(query)}”. Closest:`:`Nothing matches “${esc(query)}”. Try a use, like banner or button.`}</p><div class="list">${hits.slice(0,50).map(([k,t])=>`<button data-pick="${esc(t.name)}" data-ptrack="${k}">${k==='color'?`<span class="dot" style="background:${t[mode]}"></span>`:''}${esc(t.name)}<span class="tag">${TRACKS[k].label}</span></button>`).join('')}</div><button class="start" data-clear="1">Clear search</button>`;return;}
  const np=namePattern(m);const pat=np?`<p class="name">${np}</p>`:'';
- if(m.length!==1){r.innerHTML=pat+`<p class="muted">${m.length} ${track==='text'?'styles':'tokens'} still fit. Keep answering, or pick one.</p><div class="list">${m.slice(0,40).map(t=>`<button data-pick="${esc(t.name)}">${track==='color'?`<span class="dot" style="background:${t.l}"></span>`:''}${esc(t.name)}</button>`).join('')}</div>`;return;}
+ if(m.length!==1){r.innerHTML=pat+`<p class="muted">${m.length} ${track==='text'?'styles':'tokens'} still fit. Keep answering, or pick one.</p><div class="list">${m.slice(0,40).map(t=>`<button data-pick="${esc(t.name)}">${track==='color'?`<span class="dot" style="background:${t[mode]}"></span>`:''}${esc(t.name)}</button>`).join('')}</div>`;return;}
  const t=m[0];
  if(track==='color'){const v=cssVar(t.name);
-  r.innerHTML=pat+guard(t.desc)+`<p class="tok">${esc(t.name)}</p><div class="copies">${copyRow('Figma',t.name)}${copyRow('CSS',`var(${v})`)}</div>
-  <div class="sw"><div><i><span style="background:${t.l}"></span></i><p><b>Light</b><small>${esc(t.pl)} · ${t.l}</small></p></div><div><i><span style="background:${t.d}"></span></i><p><b>Dark</b><small>${esc(t.pd)} · ${t.d}</small></p></div></div>
+  r.innerHTML=pat+guard(t.desc)+`<div class="tokrow"><p class="tok">${esc(t.name)}</p>${copyBtn(t.name)}</div><div class="copies">${copyRow('CSS',`var(${v})`)}</div>
+  <div class="sw" role="group" aria-label="Preview colors in"><button data-mode="l" aria-pressed="${mode==='l'}"><i><span style="background:${t.l}"></span></i><span class="cap"><b>Light</b><small>${esc(t.pl)} · ${t.l}</small></span></button><button data-mode="d" aria-pressed="${mode==='d'}"><i><span style="background:${t.d}"></span></i><span class="cap"><b>Dark</b><small>${esc(t.pd)} · ${t.d}</small></span></button></div>
   <p class="desc">${esc(t.desc)}</p>${pairs(t)}`;}
  else if(track==='text'){const css=`font: ${t.w} ${t.size}px/${t.lh}px "Open Sans", sans-serif`;const up=t.kind==='eyebrow'||t.name==='doc/eyebrow';
   const sample=t.kind==='link'?'View study details':up?'Secondary analysis study':t.kind==='ui'?'Submit proposal':t.kind==='label'?'Study title':t.kind==='body'||t.name==='doc/body'||t.name==='doc/lead'?'Researchers submit code that runs inside the data enclave, so private records never leave.':'Studies for review';
-  r.innerHTML=pat+guard(t.desc)+`<p class="tok">${esc(t.name)}</p><div class="copies">${copyRow('Figma',t.name)}${copyRow('CSS',css)}</div>
+  r.innerHTML=pat+guard(t.desc)+`<div class="tokrow"><p class="tok">${esc(t.name)}</p>${copyBtn(t.name)}</div><div class="copies">${copyRow('CSS',css)}</div>
   <div class="preview"><div style="font-family:'Open Sans',sans-serif;font-weight:${t.w};font-size:${t.size}px;line-height:${t.lh}px;${up?'text-transform:uppercase;':''}${t.kind==='link'?`color:var(--brand);${t.name.endsWith('hover')?'text-decoration:underline;':''}`:''}">${sample}</div></div>
   <dl class="specs"><dt>Font</dt><dd>Open Sans ${t.w===700?'Bold':t.w===600?'SemiBold':'Regular'}</dd><dt>Size / line</dt><dd>${t.size} / ${t.lh}px</dd></dl>
   <p class="desc" style="margin-top:14px">${esc(t.desc)}</p>`;}
@@ -294,14 +303,14 @@ function renderResult(m){
   if(t.kind==='radius')demo=`<div style="display:flex;align-items:center;gap:12px"><span style="width:120px;height:56px;border:2px solid var(--brand);border-radius:${t.v}px;background:var(--tint)"></span><span class="ruler">${px}</span></div>`;
   if(t.kind==='border')demo=`<div style="display:flex;align-items:center;gap:12px"><span style="width:120px;height:56px;border:${t.v}px solid var(--brand);border-radius:8px"></span><span class="ruler">${px}</span></div>`;
   if(t.kind==='focus')demo=`<div style="display:flex;align-items:center;gap:16px;padding:6px"><span style="height:36px;padding:0 16px;display:flex;align-items:center;border:1px solid var(--line);border-radius:4px;outline:2px solid #039d9b;outline-offset:2px;font:600 14px 'Open Sans',sans-serif">Button</span><span class="ruler">${px}</span></div>`;
-  r.innerHTML=pat+guard(t.desc)+`<p class="tok">${esc(t.name)}</p><div class="copies">${copyRow('Figma',t.name)}${copyRow('CSS',`var(${v})`)}</div><div class="preview">${demo}</div><p class="desc">${esc(t.desc)}.</p>`;}}
+  r.innerHTML=pat+guard(t.desc)+`<div class="tokrow"><p class="tok">${esc(t.name)}</p>${copyBtn(t.name)}</div><div class="copies">${copyRow('CSS',`var(${v})`)}</div><div class="preview">${demo}</div><p class="desc">${esc(t.desc)}.</p>`;}}
 function pairs(t){
  let p=COLOR.filter(x=>x.name!==t.name&&x.purpose===t.purpose&&x.prop!==t.prop&&x.state===t.state&&!['content','surface','disabled','focus'].includes(t.purpose));
  if(t.prop==='bg')p=p.filter(x=>t.level==='bold'?x.on==='bold'||x.level==='bold':x.on!=='bold'&&x.level!=='bold');
  else p=p.filter(x=>x.prop==='bg'?(t.on==='bold'?x.level==='bold':x.level!=='bold'):x.on===t.on&&(x.level===t.level||x.level==='std'||t.level==='std'));
  if(t.prop==='bg'&&t.level==='bold'&&!p.some(x=>x.prop==='text'))p.push(...COLOR.filter(x=>x.name==='text/on-bold'||x.name==='icon/on-bold'));
  if(!p.length)return'';
- return `<p class="label">OFTEN USED WITH</p><div class="pairs">${p.slice(0,5).map(x=>`<button data-jump="${esc(x.name)}"><span class="dot" style="background:${x.l}"></span>${esc(x.name)}</button>`).join('')}</div>`;}
+ return `<p class="label">OFTEN USED WITH · ${mode==='l'?'LIGHT':'DARK'}</p><div class="pairs">${p.slice(0,5).map(x=>`<button data-jump="${esc(x.name)}"><span class="dot" style="background:${x[mode]}"></span>${esc(x.name)}</button>`).join('')}</div>`;}
 function pickToken(name){const t=TRACKS[track].items.find(x=>x.name===name);ans={};auto=new Set();for(const q of TRACKS[track].qs)ans[q.k]=t[q.k];}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.track){track=d.track;ans={};auto=new Set();}
@@ -311,6 +320,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.clear){query='';$('search').value='';}
  else if(d.pick){if(d.ptrack){track=d.ptrack;query='';$('search').value='';}pickToken(d.pick);}
  else if(d.jump){track='color';pickToken(d.jump);}
+ else if(d.mode){mode=d.mode;}
  else if(d.copy){navigator.clipboard?.writeText(d.copy).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}).catch(()=>{b.textContent='Select and copy';});return;}
  else return;
  render();});
